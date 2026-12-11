@@ -35,13 +35,12 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #555;backgroun
 
 <div id="loginScreen" class="card">
 <h2 style="margin:0">Welcome 👋</h2>
-<p style="opacity:.8">Login with your number. Messages will be saved — even if your friend is offline, she will see it when she comes online.</p>
+<p style="opacity:.8">Login with your number. You go stay logged in even if you leave.</p>
 <label>Your Name</label><input id="myName" placeholder="E.g Ada">
 <label>Your Phone Number</label><input id="myNumber" placeholder="E.g 08031234567">
 <label>Profile Picture</label><input type="file" accept="image/*" onchange="previewPic(event)">
 <div style="text-align:center"><img id="picPreview" style="width:80px;height:80px;border-radius:50%;object-fit:cover;display:none"></div>
 <button class="btn pink" onclick="login()">✅ ENTER CHAT</button>
-<p style="font-size:12px;opacity:.7">Send this LINK to your friend. She logs in with HER number, then searches YOUR number.</p>
 </div>
 
 <div id="homeScreen" class="card hidden">
@@ -53,6 +52,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #555;backgroun
 <div id="addBox" class="hidden"><input id="newNum" placeholder="Friend's number"><input id="newName" placeholder="Save as... E.g My Bestie ❤️"><button class="btn green" onclick="addContact()">💾 Save & Chat</button></div>
 <button class="btn purple" onclick="document.getElementById('groupBox').classList.toggle('hidden')">👥 Create Group</button>
 <div id="groupBox" class="hidden"><input id="groupName" placeholder="Group Name"><input id="groupNums" placeholder="Members numbers, comma: 0803..., 0805..."><button class="btn green" onclick="createGroup()">👥 Create Group</button></div>
+<button class="btn dark" onclick="logout()">🚪 Logout</button>
 </div>
 
 <div id="chatScreen" class="card hidden">
@@ -74,7 +74,6 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #555;backgroun
 <div id="callBox"><h2 id="callTitle">Calling...</h2><video id="localVideo" autoplay muted playsinline></video><video id="remoteVideo" autoplay playsinline></video><div style="display:flex;gap:10px"><button class="btn" style="background:#22C55E;width:auto" onclick="answerCall()">✅ Answer</button><button class="btn" style="background:#EF4444;width:auto" onclick="endCall()">❌ End</button></div></div>
 
 <script>
-// ===== YOUR FIREBASE CONFIG - ALREADY PUT ====
 const firebaseConfig = {
   apiKey: "AIzaSyAU38N6fRYfBw6h3BtWhjXRmBo3LPNBvCI",
   authDomain: "bigshow-chart.firebaseapp.com",
@@ -84,7 +83,6 @@ const firebaseConfig = {
   messagingSenderId: "278505112514",
   appId: "1:278505112514:web:86491efa8ecc547c698c5b"
 };
-// ============================================
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 let peer=null, myNumber="", myName="", myPic="", contacts=JSON.parse(localStorage.getItem('bs_contacts')||'[]');
@@ -96,6 +94,7 @@ function previewPic(e){ let f=e.target.files[0]; if(!f) return; let r=new FileRe
 function login(){
   myName=document.getElementById('myName').value.trim(); myNumber=document.getElementById('myNumber').value.trim().replace(/\s/g,'');
   if(!myName||!myNumber) return alert("Put name and number");
+  localStorage.setItem('bs_login', JSON.stringify({name:myName, number:myNumber, pic:myPic||""}));
   db.ref('users/'+myNumber).set({name:myName, number:myNumber, pic:myPic||"", online:true, lastSeen:Date.now()});
   db.ref('users/'+myNumber+'/online').onDisconnect().set(false);
   peer=new Peer('BS'+myNumber);
@@ -109,6 +108,7 @@ function login(){
   renderContacts();
   listenMyChats();
 }
+function logout(){ localStorage.removeItem('bs_login'); location.reload(); }
 function renderContacts(){
   let list=document.getElementById('contactList'); list.innerHTML='';
   if(contacts.length===0) list.innerHTML='<p style="opacity:.7">No chats yet. Search a number.</p>';
@@ -254,6 +254,18 @@ async function answerCall(){
 }
 function endCall(){ if(currentCall) currentCall.close(); if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callBox').style.display='none'; }
 function backHome(){ document.getElementById('chatScreen').classList.add('hidden'); document.getElementById('homeScreen').classList.remove('hidden'); renderContacts(); }
+
+// STAY LOGGED IN - AUTO LOGIN
+window.onload = function(){
+  let saved = localStorage.getItem('bs_login');
+  if(saved){
+    let u = JSON.parse(saved);
+    document.getElementById('myName').value = u.name;
+    document.getElementById('myNumber').value = u.number;
+    myPic = u.pic || "";
+    login();
+  }
+}
 </script>
 </body>
 </html>
