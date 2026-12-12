@@ -22,7 +22,7 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;background:#202C33;color:#fff;margin-top:8px;outline:none;resize:none}
 .btn{width:100%;padding:14px;border:none;border-radius:14px;font-weight:800;cursor:pointer;margin-top:10px}
 .pink{background:#00A884;color:#000}.purple{background:#00A884;color:#000}.dark{background:#202C33;color:#fff;border:1px solid #374045}.green{background:#00A884;color:#000}
-.hidden{display:none}
+.hidden{display:none !important}
 .ava{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#00A884;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:20px}
 .contact{display:flex;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;border-bottom:1px solid #1f2a30}
 .contact:active{background:#202C33}
@@ -54,6 +54,7 @@ textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;bac
 .lockedBadge{background:#00A884;color:#000;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:800}
 .verifiedBadge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#53BDEB;color:#000;border-radius:50%;font-size:11px;font-weight:900;vertical-align:middle;margin-left:4px}
 #aiChatScreen{position:fixed;inset:0;z-index:100;background:#0B141A;display:flex;flex-direction:column;margin:0;border-radius:0}
+#aiChatScreen.hidden{display:none !important}
 </style>
 </head>
 <body>
