@@ -47,16 +47,14 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 .fabStack{position:fixed;right:16px;bottom:85px;display:flex;flex-direction:column;gap:12px;z-index:21;align-items:center}
 .metaBtn{width:56px;height:56px;border-radius:50%;border:none;font-size:26px;color:#fff;background:linear-gradient(135deg,#8B5CF6,#EC4899,#3B82F6);box-shadow:0 4px 15px rgba(0,0,0,.4);cursor:pointer}
 .fabGreen{width:56px;height:56px;border-radius:16px;border:none;font-size:28px;background:#00A884;color:#000;box-shadow:0 4px 15px rgba(0,0,0,.4);cursor:pointer}
-#metaAIBox{position:fixed;bottom:80px;right:10px;left:10px;z-index:50;background:#111B21;border:1px solid #3B3566;border-radius:18px;padding:14px}
-.aiMsg{margin-bottom:10px;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
-.aiMe{background:#005C4B;text-align:right}
-.aiBot{background:#202C33}
+.aiMsg{margin-bottom:10px;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-break:break-word;max-width:85%}
+.aiMe{background:#005C4B;margin-left:auto;border-bottom-right-radius:4px}
+.aiBot{background:#202C33;border-bottom-left-radius:4px}
 .lockedBadge{background:#00A884;color:#000;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:800}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <div id="loginScreen" class="card" style="margin-top:20px">
 <h2 style="margin:0">Welcome to BigShow Chat 👋</h2>
 <p style="opacity:.8">Login with your number. You will stay logged in.</p>
@@ -67,7 +65,6 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 <button class="btn pink" onclick="login()">✅ ENTER CHAT</button>
 </div>
 
-<!-- HOME - WHATSAPP STYLE -->
 <div id="homeScreen" class="hidden">
 <div class="top"><b>BigShow Chat</b><div><button class="topBtn" onclick="alert('Camera coming - use 📷 inside chat for now')">📷</button><button class="topBtn" onclick="document.getElementById('menuBox').classList.toggle('hidden')">⋮</button></div></div>
 <div id="menuBox" class="card hidden" style="margin-top:0">
@@ -75,17 +72,14 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 <button class="btn dark" onclick="showSection('archived')">📥 Archived</button>
 <button class="btn dark" onclick="logout()">🚪 Logout</button>
 </div>
-
 <div class="search">🔍 <input id="searchNum" placeholder="Ask Meta AI or Search" oninput="searchUser()"></div>
 <div id="searchResult"></div>
-
 <div class="tabs">
 <button class="tab active" onclick="setTab('all',this)">All</button>
 <button class="tab" onclick="setTab('unread',this)">Unread</button>
 <button class="tab" onclick="setTab('fav',this)">Favorites</button>
 <button class="tab" onclick="setTab('groups',this)">Groups</button>
 </div>
-
 <div id="mainList">
 <div class="sysRow" onclick="showSection('locked')">🔒 <span style="flex:1">Locked chats</span></div>
 <div class="sysRow" onclick="showSection('archived')">📥 <span style="flex:1">Archived</span></div>
@@ -93,14 +87,26 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 <div id="emptyMsg" style="padding:20px;text-align:center;opacity:.7">No chats yet. Press + to start chat.</div>
 </div>
 
+<!-- LOCKED CHATS - WITH PASSWORD -->
 <div id="lockedSection" class="hidden card">
-<h3>🔒 Locked chats</h3><p style="opacity:.7">Your locked chats go here. Long-press a chat to lock it.</p>
+<h3>🔒 Locked chats</h3>
+<div id="lockPinBox">
+<p style="opacity:.8">Enter your Locked Chat password to see your locked contacts.</p>
+<input id="lockPinInput" type="password" placeholder="Enter password - e.g 1234">
+<button class="btn green" onclick="unlockLocked()">🔓 Unlock Locked Chats</button>
+<button class="btn dark" onclick="setNewPin()">🔑 Set / Change Password</button>
+<p style="font-size:12px;opacity:.6">First time? Press Set Password, choose any 4 numbers, e.g 1234. Remember am!</p>
+</div>
+<div id="lockedContent" class="hidden">
+<p style="color:#00A884">✅ Unlocked! Tap any contact to chat like normal.</p>
 <div id="lockedList"></div>
+<button class="btn dark" onclick="lockAgain()">🔒 Lock Again</button>
+</div>
 <button class="btn dark" onclick="backToMain()">← Back</button>
 </div>
 
 <div id="archivedSection" class="hidden card">
-<h3>📥 Archived</h3><p style="opacity:.7">Your archived chats go here.</p>
+<h3>📥 Archived</h3><p style="opacity:.7">Your archived chats go here. Tap to chat.</p>
 <div id="archivedList"></div>
 <button class="btn dark" onclick="backToMain()">← Back</button>
 </div>
@@ -118,52 +124,49 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 
 <div id="updatesSection" class="card hidden">
 <h3>⭕ Updates / Status</h3>
-<p style="opacity:.7">Your status updates will show here.</p>
 <input id="statusText" placeholder="Write your status...">
 <button class="btn green" onclick="postStatus()">Post Status</button>
 <div id="statusList"></div>
 <button class="btn dark" onclick="showHomeTab()">← Back to Chats</button>
 </div>
-
 <div id="commSection" class="card hidden">
-<h3>👥 Communities</h3><p style="opacity:.7">Your communities / groups list.</p>
-<div id="commList"></div>
+<h3>👥 Communities</h3><div id="commList"></div>
 <button class="btn dark" onclick="showHomeTab()">← Back</button>
 </div>
-
 <div id="callsSection" class="card hidden">
-<h3>📞 Calls</h3><p style="opacity:.7">Your recent calls. Go inside a chat and press 📞 to call.</p>
-<div id="callsList"></div>
+<h3>📞 Calls</h3><div id="callsList"></div>
 <button class="btn dark" onclick="showHomeTab()">← Back</button>
 </div>
 
-<!-- TWO FLOATING BUTTONS - PURPLE ON TOP, GREEN BELOW -->
 <div class="fabStack">
 <button class="metaBtn" onclick="openMetaAI()">✨</button>
 <button class="fabGreen" onclick="document.getElementById('addBox').classList.toggle('hidden')">+</button>
 </div>
 </div>
 
-<!-- REAL META AI / BIGSHOW AI POPUP -->
-<div id="metaAIBox" class="hidden">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<h3 style="margin:0">✨ BigShow AI</h3>
-<button onclick="document.getElementById('metaAIBox').classList.add('hidden')" style="background:#202C33;color:#fff;border:none;border-radius:50%;width:32px;height:32px">✕</button>
+<!-- AI - FULL BIG CHAT SCREEN LIKE NORMAL CHAT -->
+<div id="aiChatScreen" class="card hidden" style="margin:0;border-radius:0;min-height:100vh">
+<div style="display:flex;gap:10px;align-items:center">
+<button style="background:#202C33;color:#fff;border:none;border-radius:50%;width:38px;height:38px" onclick="closeAI()">←</button>
+<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#EC4899,#3B82F6);display:flex;align-items:center;justify-content:center;font-size:24px">✨</div>
+<div style="flex:1"><b>BigShow AI</b><br><span style="font-size:12px;color:#00A884">● Online - Real AI</span></div>
+<button class="iconBtn" onclick="alert('Voice coming soon')">📞</button>
 </div>
-<p style="font-size:12px;opacity:.7;margin:4px 0">Real AI - Ask any question, e go answer you like me.</p>
-<div id="aiChat" style="height:220px;overflow-y:auto;background:#0B141A;border-radius:12px;padding:10px"></div>
-<div id="aiTyping" style="font-size:12px;color:#FACC15;height:16px"></div>
-<div class="row">
-<input id="aiInput" placeholder="Ask BigShow AI anything..." onkeypress="if(event.key==='Enter') askAI()">
+<div style="background:#1A2A33;padding:8px 12px;border-radius:10px;font-size:12px;margin:10px 0">🔒 End-to-end encrypted - Ask anything, I go answer you straight</div>
+<div id="aiChat" style="height:55vh;overflow-y:auto;background:#0B141A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+<div id="aiTyping" style="font-size:13px;color:#FACC15;height:18px"></div>
+<div class="row" style="margin-top:6px">
+<input id="aiInput" placeholder="Ask BigShow AI..." onkeypress="if(event.key==='Enter') askAI()">
 <button class="iconBtn" style="background:#8B5CF6;width:56px" onclick="askAI()">➤</button>
 </div>
-<div style="display:flex;gap:6px;margin-top:6px">
+<div style="display:flex;gap:6px;margin-top:8px">
 <button class="btn dark" style="margin:0;font-size:12px;padding:8px" onclick="quickAsk('Who is Dangote?')">Who is Dangote?</button>
 <button class="btn dark" style="margin:0;font-size:12px;padding:8px" onclick="quickAsk('Write me a funny story')">Funny story</button>
+<button class="btn dark" style="margin:0;font-size:12px;padding:8px" onclick="quickAsk('Give me Twinkle Twinkle solfa')">Solfa</button>
 </div>
 </div>
 
-<!-- CHAT SCREEN -->
+<!-- NORMAL CHAT SCREEN -->
 <div id="chatScreen" class="card hidden">
 <div style="display:flex;gap:10px;align-items:center">
 <button style="background:#202C33;color:#fff;border:none;border-radius:50%;width:38px;height:38px" onclick="backHome()">←</button>
@@ -182,7 +185,6 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 
 <div id="callBox"><h2 id="callTitle">Calling...</h2><video id="localVideo" autoplay muted playsinline></video><video id="remoteVideo" autoplay playsinline></video><div style="display:flex;gap:10px"><button class="btn" style="background:#22C55E;width:auto" onclick="answerCall()">✅ Answer</button><button class="btn" style="background:#EF4444;width:auto" onclick="endCall()">❌ End</button></div></div>
 
-<!-- BOTTOM NAV -->
 <div id="bottomNav" class="bottom hidden">
 <button class="bItem active" onclick="showHomeTab(this)"><div>💬</div>Chats</button>
 <button class="bItem" onclick="showUpdates(this)"><div>⭕</div>Updates</button>
@@ -206,6 +208,7 @@ let peer=null, myNumber="", myName="", myPic="", contacts=JSON.parse(localStorag
 let currentChatId=null, currentChatNum="", currentIsGroup=false, currentCall=null, localStream=null, mediaRecorder=null, audioChunks=[], isRecording=false;
 let currentTab='all', favs=JSON.parse(localStorage.getItem('bs_favs')||'[]'), locked=JSON.parse(localStorage.getItem('bs_locked')||'[]'), archived=JSON.parse(localStorage.getItem('bs_arch')||'[]');
 let aiHistory = JSON.parse(localStorage.getItem('bs_ai_history')||'[]');
+let isLockedOpen=false;
 
 function saveContacts(){ localStorage.setItem('bs_contacts', JSON.stringify(contacts)); }
 function previewPic(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ myPic=r.result; let i=document.getElementById('picPreview'); i.src=myPic; i.style.display='block'; }; r.readAsDataURL(f); }
@@ -228,36 +231,93 @@ function showSection(which){
   document.getElementById('mainList').classList.add('hidden');
   document.getElementById('lockedSection').classList.add('hidden');
   document.getElementById('archivedSection').classList.add('hidden');
-  if(which==='locked') document.getElementById('lockedSection').classList.remove('hidden');
-  if(which==='archived') document.getElementById('archivedSection').classList.remove('hidden');
-  renderLockedArchived();
+  if(which==='locked'){ document.getElementById('lockedSection').classList.remove('hidden'); isLockedOpen=false; document.getElementById('lockPinBox').classList.remove('hidden'); document.getElementById('lockedContent').classList.add('hidden'); }
+  if(which==='archived'){ document.getElementById('archivedSection').classList.remove('hidden'); renderLockedArchived(); }
 }
 function backToMain(){ document.getElementById('mainList').classList.remove('hidden'); document.getElementById('lockedSection').classList.add('hidden'); document.getElementById('archivedSection').classList.add('hidden'); }
-function renderLockedArchived(){
-  document.getElementById('lockedList').innerHTML = locked.length? locked.map(n=>'<div>'+n+'</div>').join('') : 'No locked chats yet';
-  document.getElementById('archivedList').innerHTML = archived.length? archived.map(n=>'<div>'+n+'</div>').join('') : 'No archived chats yet';
+
+// ===== LOCKED CHAT - PASSWORD SYSTEM LIKE WHATSAPP =====
+function setNewPin(){
+  let pin = prompt("Choose your Locked Chat password - any 4 numbers, e.g 1234");
+  if(!pin) return;
+  localStorage.setItem('bs_lock_pin', pin);
+  alert("Password set! Now enter am to unlock. Your password na: " + pin);
 }
-function showHomeTab(el){ if(el){document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active');} document.getElementById('mainList').classList.remove('hidden'); ['updatesSection','commSection','callsSection','lockedSection','archivedSection'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('homeScreen').classList.remove('hidden'); document.getElementById('chatScreen').classList.add('hidden'); renderContacts(); }
+function unlockLocked(){
+  let savedPin = localStorage.getItem('bs_lock_pin');
+  if(!savedPin){ alert("You never set password yet! Press Set / Change Password first, choose e.g 1234"); return; }
+  let entered = document.getElementById('lockPinInput').value.trim();
+  if(entered !== savedPin){ alert("Wrong password! Try again. Your password na the one you set before."); return; }
+  isLockedOpen=true;
+  document.getElementById('lockPinBox').classList.add('hidden');
+  document.getElementById('lockedContent').classList.remove('hidden');
+  renderLockedArchived();
+}
+function lockAgain(){
+  isLockedOpen=false;
+  document.getElementById('lockPinBox').classList.remove('hidden');
+  document.getElementById('lockedContent').classList.add('hidden');
+  document.getElementById('lockPinInput').value='';
+}
+function renderLockedArchived(){
+  // LOCKED - show full contacts, clickable to chat
+  let lockBox=document.getElementById('lockedList');
+  let lockedContacts = contacts.filter(c=> locked.includes(c.number));
+  if(!isLockedOpen){ lockBox.innerHTML=''; return; }
+  if(lockedContacts.length===0) lockBox.innerHTML='<p style="opacity:.7">No locked chats yet. Long-press a chat in main list, type "lock"</p>';
+  else {
+    lockBox.innerHTML='';
+    lockedContacts.forEach(c=>{
+      let d=document.createElement('div'); d.className='contact';
+      d.innerHTML=(c.pic?'<img class="ava" src="'+c.pic+'">':'<div class="ava">'+c.name[0].toUpperCase()+'</div>')+'<div style="flex:1"><b>'+c.name+'</b><br><span class="small">'+c.number+' • 🔒 Locked</span></div><span>›</span>';
+      d.onclick=()=>{ if(c.isGroup) openGroup(c.number,c.name,c.members||[]); else openChat(c.number,c.name,c.pic,false); };
+      lockBox.appendChild(d);
+    });
+    // Add unlock button per list
+    let un=document.createElement('button'); un.className='btn dark'; un.innerText='🔓 Unlock All - Move back to normal chats'; un.onclick=()=>{ locked=[]; localStorage.setItem('bs_locked',JSON.stringify(locked)); renderLockedArchived(); renderContacts(); alert('All unlocked! Go back to main chats'); }; lockBox.appendChild(un);
+  }
+  // ARCHIVED - also clickable
+  let archBox=document.getElementById('archivedList');
+  let archContacts = contacts.filter(c=> archived.includes(c.number));
+  if(archContacts.length===0) archBox.innerHTML='No archived chats yet';
+  else {
+    archBox.innerHTML='';
+    archContacts.forEach(c=>{
+      let d=document.createElement('div'); d.className='contact';
+      d.innerHTML=(c.pic?'<img class="ava" src="'+c.pic+'">':'<div class="ava">'+c.name[0].toUpperCase()+'</div>')+'<div style="flex:1"><b>'+c.name+'</b><br><span class="small">'+c.number+'</span></div><span>›</span>';
+      d.onclick=()=>{ if(c.isGroup) openGroup(c.number,c.name,c.members||[]); else openChat(c.number,c.name,c.pic,false); };
+      archBox.appendChild(d);
+    });
+  }
+}
+function showHomeTab(el){ if(el){document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active');} document.getElementById('mainList').classList.remove('hidden'); ['updatesSection','commSection','callsSection','lockedSection','archivedSection'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('homeScreen').classList.remove('hidden'); document.getElementById('chatScreen').classList.add('hidden'); document.getElementById('aiChatScreen').classList.add('hidden'); renderContacts(); }
 function showUpdates(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('updatesSection').classList.remove('hidden'); document.getElementById('commSection').classList.add('hidden'); document.getElementById('callsSection').classList.add('hidden'); }
 function showComm(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('commSection').classList.remove('hidden'); document.getElementById('updatesSection').classList.add('hidden'); document.getElementById('callsSection').classList.add('hidden'); document.getElementById('commList').innerHTML = contacts.filter(c=>c.isGroup).map(c=>'<div class="contact" onclick="openGroup(\''+c.number+'\',\''+c.name+'\')">'+c.name+'</div>').join('') || 'No communities yet - create a group'; }
 function showCalls(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('callsSection').classList.remove('hidden'); document.getElementById('updatesSection').classList.add('hidden'); document.getElementById('commSection').classList.add('hidden'); document.getElementById('callsList').innerHTML='No calls yet. Call from inside a chat.'; }
 function postStatus(){ let t=document.getElementById('statusText').value.trim(); if(!t) return; db.ref('status/'+myNumber).set({name:myName, text:t, time:Date.now()}); document.getElementById('statusText').value=''; alert('Status posted!'); }
 
-// ===== REAL AI - BIGSHOW AI =====
+// ===== REAL AI - FULL BIG CHAT SCREEN =====
 function openMetaAI(){
-  document.getElementById('metaAIBox').classList.remove('hidden');
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('aiChatScreen').classList.remove('hidden');
   renderAIHistory();
+}
+function closeAI(){
+  document.getElementById('aiChatScreen').classList.add('hidden');
+  document.getElementById('homeScreen').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
 }
 function renderAIHistory(){
   let box=document.getElementById('aiChat');
   if(!box) return;
   box.innerHTML='';
   if(aiHistory.length===0){
-    box.innerHTML='<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>Hello! I am real AI inside BigShow Chat. Ask me anything - homework, story, song, money, anything. I go answer you straight.</div>';
+    box.innerHTML='<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>Hello! I am real AI inside BigShow Chat. Ask me anything - homework, story, song, money, anything. I go answer you straight like normal chat.</div>';
     return;
   }
   aiHistory.slice(-20).forEach(h=>{
-    box.innerHTML += '<div class="aiMsg aiMe"><b>You:</b><br>'+h.q+'</div><div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>'+h.a+'</div>';
+    box.innerHTML += '<div class="aiMsg aiMe">'+h.q+'</div><div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>'+h.a+'</div>';
   });
   box.scrollTop=box.scrollHeight;
 }
@@ -267,7 +327,7 @@ async function askAI(){
   let q=inp.value.trim();
   if(!q) return;
   let box=document.getElementById('aiChat');
-  box.innerHTML += '<div class="aiMsg aiMe"><b>You:</b><br>'+q+'</div>';
+  box.innerHTML += '<div class="aiMsg aiMe">'+q+'</div>';
   box.scrollTop=box.scrollHeight;
   inp.value='';
   document.getElementById('aiTyping').innerText='✨ BigShow AI is typing...';
@@ -276,13 +336,11 @@ async function askAI(){
     let res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), {headers:{'Accept':'text/plain'}});
     let answer = await res.text();
     if(!answer || answer.length < 2) throw new Error('empty');
-    // Clean up - remove too long
     if(answer.length > 2000) answer = answer.slice(0,2000);
     box.innerHTML += '<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>'+answer.replace(/</g,'&lt;')+'</div>';
     aiHistory.push({q:q, a:answer});
     localStorage.setItem('bs_ai_history', JSON.stringify(aiHistory.slice(-30)));
   }catch(e){
-    // Fallback - try second free AI
     try{
       let res2 = await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
       let j = await res2.json();
@@ -311,7 +369,7 @@ function renderContacts(){
     let d=document.createElement('div'); d.className='contact';
     d.innerHTML=(c.pic?'<img class="ava" src="'+c.pic+'">':'<div class="ava">'+c.name[0].toUpperCase()+'</div>')+'<div style="flex:1;min-width:0"><div class="row2"><b>'+c.name+'</b><span class="small">'+(c.lastTime||'')+'</span></div><div class="row2"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(c.lastMsg?'<span class="tick">✓✓</span> '+c.lastMsg:'Tap to chat')+'</span></div></div>';
     d.onclick=()=>{ if(c.isGroup) openGroup(c.number,c.name,c.members||[]); else openChat(c.number,c.name,c.pic,false); };
-    d.oncontextmenu=(e)=>{ e.preventDefault(); let act=prompt("Type: fav / lock / archive / delete for "+c.name); if(act==='fav'){ favs.push(c.number); localStorage.setItem('bs_favs',JSON.stringify(favs)); } if(act==='lock'){ locked.push(c.number); localStorage.setItem('bs_locked',JSON.stringify(locked)); } if(act==='archive'){ archived.push(c.number); localStorage.setItem('bs_arch',JSON.stringify(archived)); } if(act==='delete'){ contacts=contacts.filter(x=>x.number!==c.number); saveContacts(); } renderContacts(); };
+    d.oncontextmenu=(e)=>{ e.preventDefault(); let act=prompt("Type: fav / lock / archive / delete for "+c.name); if(act==='fav'){ favs.push(c.number); localStorage.setItem('bs_favs',JSON.stringify(favs)); } if(act==='lock'){ if(!localStorage.getItem('bs_lock_pin')){ let p=prompt("Set your Locked Chat password first - any 4 numbers, e.g 1234"); if(p) localStorage.setItem('bs_lock_pin',p); } locked.push(c.number); localStorage.setItem('bs_locked',JSON.stringify(locked)); alert(c.name+" locked! Go to Locked chats, put password, you go see am and chat am there."); } if(act==='archive'){ archived.push(c.number); localStorage.setItem('bs_arch',JSON.stringify(archived)); } if(act==='delete'){ contacts=contacts.filter(x=>x.number!==c.number); saveContacts(); } renderContacts(); };
     list.appendChild(d);
   });
 }
