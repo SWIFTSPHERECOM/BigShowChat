@@ -19,6 +19,7 @@ body{margin:0;background:#0B141A;color:#fff;padding-bottom:70px}
 .tab.active{background:#00A884;color:#0B141A;font-weight:800}
 .card{margin:10px 14px;background:#111B21;border:1px solid #222D34;border-radius:18px;padding:14px}
 input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;background:#202C33;color:#fff;margin-top:8px;outline:none}
+textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;background:#202C33;color:#fff;margin-top:8px;outline:none;resize:none}
 .btn{width:100%;padding:14px;border:none;border-radius:14px;font-weight:800;cursor:pointer;margin-top:10px}
 .pink{background:#00A884;color:#000}.purple{background:#00A884;color:#000}.dark{background:#202C33;color:#fff;border:1px solid #374045}.green{background:#00A884;color:#000}
 .hidden{display:none}
@@ -30,13 +31,13 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 .tick{color:#53BDEB}
 .sysRow{display:flex;gap:14px;align-items:center;padding:12px 14px;cursor:pointer}
 #chatBox{height:340px;overflow-y:auto;background:#0B141A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:15px}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
 .me{align-self:flex-end;background:#005C4B;border-bottom-right-radius:4px}
 .them{align-self:flex-start;background:#202C33;border-bottom-left-radius:4px}
 .msg small{display:block;font-size:11px;opacity:.7}
 .msg img{max-width:200px;border-radius:10px;margin-top:5px;display:block}
 .row{display:flex;gap:6px}
-.iconBtn{width:48px;border:none;border-radius:12px;background:#202C33;color:#fff;font-size:20px;cursor:pointer}
+.iconBtn{width:48px;border:none;border-radius:12px;background:#202C33;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
 #typing{font-size:13px;color:#FACC15;height:18px}
 #callBox{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:99}
 #callBox video{width:90%;max-width:400px;border-radius:16px;background:#222}
@@ -47,10 +48,12 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 .fabStack{position:fixed;right:16px;bottom:85px;display:flex;flex-direction:column;gap:12px;z-index:21;align-items:center}
 .metaBtn{width:56px;height:56px;border-radius:50%;border:none;font-size:26px;color:#fff;background:linear-gradient(135deg,#8B5CF6,#EC4899,#3B82F6);box-shadow:0 4px 15px rgba(0,0,0,.4);cursor:pointer}
 .fabGreen{width:56px;height:56px;border-radius:16px;border:none;font-size:28px;background:#00A884;color:#000;box-shadow:0 4px 15px rgba(0,0,0,.4);cursor:pointer}
-.aiMsg{margin-bottom:10px;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-break:break-word;max-width:85%}
+.aiMsg{max-width:85%;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.4;white-space:pre-wrap !important;word-break:break-word !important;overflow-wrap:break-word !important;display:block}
 .aiMe{background:#005C4B;margin-left:auto;border-bottom-right-radius:4px}
-.aiBot{background:#202C33;border-bottom-left-radius:4px}
+.aiBot{background:#202C33;margin-right:auto;border-bottom-left-radius:4px}
 .lockedBadge{background:#00A884;color:#000;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:800}
+.verifiedBadge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#53BDEB;color:#000;border-radius:50%;font-size:11px;font-weight:900;vertical-align:middle;margin-left:4px}
+#aiChatScreen{position:fixed;inset:0;z-index:100;background:#0B141A;display:flex;flex-direction:column;margin:0;border-radius:0}
 </style>
 </head>
 <body>
@@ -87,7 +90,6 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 <div id="emptyMsg" style="padding:20px;text-align:center;opacity:.7">No chats yet. Press + to start chat.</div>
 </div>
 
-<!-- LOCKED CHATS - WITH PASSWORD -->
 <div id="lockedSection" class="hidden card">
 <h3>🔒 Locked chats</h3>
 <div id="lockPinBox">
@@ -144,29 +146,27 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;backgr
 </div>
 </div>
 
-<!-- AI - FULL BIG CHAT SCREEN LIKE NORMAL CHAT -->
-<div id="aiChatScreen" class="card hidden" style="margin:0;border-radius:0;min-height:100vh">
-<div style="display:flex;gap:10px;align-items:center">
-<button style="background:#202C33;color:#fff;border:none;border-radius:50%;width:38px;height:38px" onclick="closeAI()">←</button>
-<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#EC4899,#3B82F6);display:flex;align-items:center;justify-content:center;font-size:24px">✨</div>
-<div style="flex:1"><b>BigShow AI</b><br><span style="font-size:12px;color:#00A884">● Online - Real AI</span></div>
-<button class="iconBtn" onclick="alert('Voice coming soon')">📞</button>
+<!-- AI - FIXED FULL SCREEN LIKE REAL WHATSAPP META AI -->
+<div id="aiChatScreen" class="hidden">
+<div style="display:flex;gap:10px;align-items:center;background:#0B141A;padding:12px;border-bottom:1px solid #222D34">
+<button style="background:none;color:#fff;border:none;font-size:26px" onclick="closeAI()">←</button>
+<div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#EC4899,#3B82F6);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">✨</div>
+<div style="flex:1"><b style="font-size:18px">Meta AI<span class="verifiedBadge">✓</span></b><br><span style="font-size:12px;color:#00A884">● Online</span></div>
+<button style="background:none;color:#fff;border:none;font-size:24px">⋮</button>
 </div>
-<div style="background:#1A2A33;padding:8px 12px;border-radius:10px;font-size:12px;margin:10px 0">🔒 End-to-end encrypted - Ask anything, I go answer you straight</div>
-<div id="aiChat" style="height:55vh;overflow-y:auto;background:#0B141A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-<div id="aiTyping" style="font-size:13px;color:#FACC15;height:18px"></div>
-<div class="row" style="margin-top:6px">
-<input id="aiInput" placeholder="Ask BigShow AI..." onkeypress="if(event.key==='Enter') askAI()">
-<button class="iconBtn" style="background:#8B5CF6;width:56px" onclick="askAI()">➤</button>
+<div style="background:#1A2A33;padding:8px 12px;font-size:12px;text-align:center">🔒 End-to-end encrypted</div>
+<div id="aiChat" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px"></div>
+<div id="aiTyping" style="font-size:13px;color:#FACC15;height:18px;padding:0 14px"></div>
+<div style="display:flex;gap:8px;align-items:flex-end;padding:10px;background:#0B141A;border-top:1px solid #222D34">
+<div style="flex:1;display:flex;align-items:flex-end;gap:6px;background:#202C33;border-radius:24px;padding:6px 12px">
+<span style="font-size:20px;padding-bottom:6px">😊</span>
+<textarea id="aiInput" rows="1" placeholder="Ask Meta AI..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onkeypress="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();askAI();}" style="flex:1;border:none;background:none;margin:0;padding:10px 4px;font-size:16px;min-width:0;resize:none;outline:none;color:#fff;max-height:100px;overflow-y:auto;font-family:Arial"></textarea>
+<span style="font-size:18px;padding-bottom:6px">📎</span>
 </div>
-<div style="display:flex;gap:6px;margin-top:8px">
-<button class="btn dark" style="margin:0;font-size:12px;padding:8px" onclick="quickAsk('Who is Dangote?')">Who is Dangote?</button>
-<button class="btn dark" style="margin:0;font-size:12px;padding:8px" onclick="quickAsk('Write me a funny story')">Funny story</button>
-<button class="btn dark" style="margin:0;font-size:12px;padding:8px" onclick="quickAsk('Give me Twinkle Twinkle solfa')">Solfa</button>
+<button onclick="askAI()" style="width:50px;height:50px;border-radius:50%;background:#00A884;border:none;font-size:22px;color:#000;flex-shrink:0">➤</button>
 </div>
 </div>
 
-<!-- NORMAL CHAT SCREEN -->
 <div id="chatScreen" class="card hidden">
 <div style="display:flex;gap:10px;align-items:center">
 <button style="background:#202C33;color:#fff;border:none;border-radius:50%;width:38px;height:38px" onclick="backHome()">←</button>
@@ -209,7 +209,6 @@ let currentChatId=null, currentChatNum="", currentIsGroup=false, currentCall=nul
 let currentTab='all', favs=JSON.parse(localStorage.getItem('bs_favs')||'[]'), locked=JSON.parse(localStorage.getItem('bs_locked')||'[]'), archived=JSON.parse(localStorage.getItem('bs_arch')||'[]');
 let aiHistory = JSON.parse(localStorage.getItem('bs_ai_history')||'[]');
 let isLockedOpen=false;
-
 function saveContacts(){ localStorage.setItem('bs_contacts', JSON.stringify(contacts)); }
 function previewPic(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ myPic=r.result; let i=document.getElementById('picPreview'); i.src=myPic; i.style.display='block'; }; r.readAsDataURL(f); }
 function login(){
@@ -235,32 +234,19 @@ function showSection(which){
   if(which==='archived'){ document.getElementById('archivedSection').classList.remove('hidden'); renderLockedArchived(); }
 }
 function backToMain(){ document.getElementById('mainList').classList.remove('hidden'); document.getElementById('lockedSection').classList.add('hidden'); document.getElementById('archivedSection').classList.add('hidden'); }
-
-// ===== LOCKED CHAT - PASSWORD SYSTEM LIKE WHATSAPP =====
-function setNewPin(){
-  let pin = prompt("Choose your Locked Chat password - any 4 numbers, e.g 1234");
-  if(!pin) return;
-  localStorage.setItem('bs_lock_pin', pin);
-  alert("Password set! Now enter am to unlock. Your password na: " + pin);
-}
+function setNewPin(){ let pin = prompt("Choose your Locked Chat password - any 4 numbers, e.g 1234"); if(!pin) return; localStorage.setItem('bs_lock_pin', pin); alert("Password set! Now enter am to unlock. Your password na: " + pin); }
 function unlockLocked(){
   let savedPin = localStorage.getItem('bs_lock_pin');
   if(!savedPin){ alert("You never set password yet! Press Set / Change Password first, choose e.g 1234"); return; }
   let entered = document.getElementById('lockPinInput').value.trim();
-  if(entered !== savedPin){ alert("Wrong password! Try again. Your password na the one you set before."); return; }
+  if(entered !== savedPin){ alert("Wrong password! Try again."); return; }
   isLockedOpen=true;
   document.getElementById('lockPinBox').classList.add('hidden');
   document.getElementById('lockedContent').classList.remove('hidden');
   renderLockedArchived();
 }
-function lockAgain(){
-  isLockedOpen=false;
-  document.getElementById('lockPinBox').classList.remove('hidden');
-  document.getElementById('lockedContent').classList.add('hidden');
-  document.getElementById('lockPinInput').value='';
-}
+function lockAgain(){ isLockedOpen=false; document.getElementById('lockPinBox').classList.remove('hidden'); document.getElementById('lockedContent').classList.add('hidden'); document.getElementById('lockPinInput').value=''; }
 function renderLockedArchived(){
-  // LOCKED - show full contacts, clickable to chat
   let lockBox=document.getElementById('lockedList');
   let lockedContacts = contacts.filter(c=> locked.includes(c.number));
   if(!isLockedOpen){ lockBox.innerHTML=''; return; }
@@ -273,10 +259,8 @@ function renderLockedArchived(){
       d.onclick=()=>{ if(c.isGroup) openGroup(c.number,c.name,c.members||[]); else openChat(c.number,c.name,c.pic,false); };
       lockBox.appendChild(d);
     });
-    // Add unlock button per list
     let un=document.createElement('button'); un.className='btn dark'; un.innerText='🔓 Unlock All - Move back to normal chats'; un.onclick=()=>{ locked=[]; localStorage.setItem('bs_locked',JSON.stringify(locked)); renderLockedArchived(); renderContacts(); alert('All unlocked! Go back to main chats'); }; lockBox.appendChild(un);
   }
-  // ARCHIVED - also clickable
   let archBox=document.getElementById('archivedList');
   let archContacts = contacts.filter(c=> archived.includes(c.number));
   if(archContacts.length===0) archBox.innerHTML='No archived chats yet';
@@ -295,75 +279,39 @@ function showUpdates(el){ document.querySelectorAll('.bItem').forEach(b=>b.class
 function showComm(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('commSection').classList.remove('hidden'); document.getElementById('updatesSection').classList.add('hidden'); document.getElementById('callsSection').classList.add('hidden'); document.getElementById('commList').innerHTML = contacts.filter(c=>c.isGroup).map(c=>'<div class="contact" onclick="openGroup(\''+c.number+'\',\''+c.name+'\')">'+c.name+'</div>').join('') || 'No communities yet - create a group'; }
 function showCalls(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('callsSection').classList.remove('hidden'); document.getElementById('updatesSection').classList.add('hidden'); document.getElementById('commSection').classList.add('hidden'); document.getElementById('callsList').innerHTML='No calls yet. Call from inside a chat.'; }
 function postStatus(){ let t=document.getElementById('statusText').value.trim(); if(!t) return; db.ref('status/'+myNumber).set({name:myName, text:t, time:Date.now()}); document.getElementById('statusText').value=''; alert('Status posted!'); }
-
-// ===== REAL AI - FULL BIG CHAT SCREEN =====
-function openMetaAI(){
-  document.getElementById('homeScreen').classList.add('hidden');
-  document.getElementById('bottomNav').classList.add('hidden');
-  document.getElementById('aiChatScreen').classList.remove('hidden');
-  renderAIHistory();
-}
-function closeAI(){
-  document.getElementById('aiChatScreen').classList.add('hidden');
-  document.getElementById('homeScreen').classList.remove('hidden');
-  document.getElementById('bottomNav').classList.remove('hidden');
-}
+function openMetaAI(){ document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); document.getElementById('aiChatScreen').classList.remove('hidden'); renderAIHistory(); }
+function closeAI(){ document.getElementById('aiChatScreen').classList.add('hidden'); document.getElementById('homeScreen').classList.remove('hidden'); document.getElementById('bottomNav').classList.remove('hidden'); }
 function renderAIHistory(){
-  let box=document.getElementById('aiChat');
-  if(!box) return;
-  box.innerHTML='';
-  if(aiHistory.length===0){
-    box.innerHTML='<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>Hello! I am real AI inside BigShow Chat. Ask me anything - homework, story, song, money, anything. I go answer you straight like normal chat.</div>';
-    return;
-  }
-  aiHistory.slice(-20).forEach(h=>{
-    box.innerHTML += '<div class="aiMsg aiMe">'+h.q+'</div><div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>'+h.a+'</div>';
-  });
+  let box=document.getElementById('aiChat'); if(!box) return; box.innerHTML='';
+  if(aiHistory.length===0){ box.innerHTML='<div class="aiMsg aiBot">Hello! I am Meta AI inside BigShow Chat. Ask me anything - homework, story, song, money, anything. I go answer you straight.</div>'; return; }
+  aiHistory.slice(-20).forEach(h=>{ box.innerHTML += '<div class="aiMsg aiMe">'+h.q.replace(/</g,'&lt;')+'</div><div class="aiMsg aiBot">'+h.a.replace(/</g,'&lt;')+'</div>'; });
   box.scrollTop=box.scrollHeight;
 }
-function quickAsk(q){ document.getElementById('aiInput').value=q; askAI(); }
+function quickAsk(q){ let el=document.getElementById('aiInput'); el.value=q; el.style.height='auto'; el.style.height=el.scrollHeight+'px'; askAI(); }
 async function askAI(){
-  let inp=document.getElementById('aiInput');
-  let q=inp.value.trim();
-  if(!q) return;
+  let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return;
   let box=document.getElementById('aiChat');
-  box.innerHTML += '<div class="aiMsg aiMe">'+q+'</div>';
-  box.scrollTop=box.scrollHeight;
-  inp.value='';
-  document.getElementById('aiTyping').innerText='✨ BigShow AI is typing...';
-  let prompt = "You are BigShow AI, a friendly helpful assistant inside BigShow Chat app in Nigeria. Answer in simple, friendly English with small Nigerian Pidgin flavour when it fits. Keep answers short and clear, like talking to a friend on WhatsApp. User question: " + q;
+  box.innerHTML += '<div class="aiMsg aiMe">'+q.replace(/</g,'&lt;')+'</div>'; box.scrollTop=box.scrollHeight;
+  inp.value=''; inp.style.height='auto';
+  document.getElementById('aiTyping').innerText='Meta AI is typing...';
+  let prompt = "You are Meta AI, a friendly helpful assistant inside BigShow Chat app in Nigeria. Answer in simple, friendly English with small Nigerian Pidgin flavour when it fits. Keep answers short and clear, like talking to a friend on WhatsApp. User question: " + q;
   try{
     let res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), {headers:{'Accept':'text/plain'}});
-    let answer = await res.text();
-    if(!answer || answer.length < 2) throw new Error('empty');
-    if(answer.length > 2000) answer = answer.slice(0,2000);
-    box.innerHTML += '<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>'+answer.replace(/</g,'&lt;')+'</div>';
-    aiHistory.push({q:q, a:answer});
-    localStorage.setItem('bs_ai_history', JSON.stringify(aiHistory.slice(-30)));
+    let answer = await res.text(); if(!answer || answer.length < 2) throw new Error('empty'); if(answer.length > 2000) answer = answer.slice(0,2000);
+    box.innerHTML += '<div class="aiMsg aiBot">'+answer.replace(/</g,'&lt;')+'</div>';
+    aiHistory.push({q:q, a:answer}); localStorage.setItem('bs_ai_history', JSON.stringify(aiHistory.slice(-30)));
   }catch(e){
     try{
-      let res2 = await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
-      let j = await res2.json();
-      let ans = j.AbstractText || j.RelatedTopics?.[0]?.Text || "Sorry, network slow now. Try again - ask me something else.";
-      box.innerHTML += '<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>'+ans+'</div>';
-      aiHistory.push({q:q, a:ans});
-      localStorage.setItem('bs_ai_history', JSON.stringify(aiHistory.slice(-30)));
-    }catch(e2){
-      box.innerHTML += '<div class="aiMsg aiBot"><b>✨ BigShow AI:</b><br>Network slow now, check your data and try again. But I hear you - you asked: '+q+'</div>';
-    }
+      let res2 = await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1'); let j = await res2.json();
+      let ans = j.AbstractText || j.RelatedTopics?.[0]?.Text || "Sorry, network slow now. Try again.";
+      box.innerHTML += '<div class="aiMsg aiBot">'+ans+'</div>'; aiHistory.push({q:q, a:ans}); localStorage.setItem('bs_ai_history', JSON.stringify(aiHistory.slice(-30)));
+    }catch(e2){ box.innerHTML += '<div class="aiMsg aiBot">Network slow now, check your data and try again. But I hear you - you asked: '+q+'</div>'; }
   }
-  document.getElementById('aiTyping').innerText='';
-  box.scrollTop=box.scrollHeight;
+  document.getElementById('aiTyping').innerText=''; box.scrollTop=box.scrollHeight;
 }
-
 function renderContacts(){
   let list=document.getElementById('contactList'); list.innerHTML='';
-  let filtered = contacts.filter(c=>{
-    if(currentTab==='groups') return c.isGroup;
-    if(currentTab==='fav') return favs.includes(c.number);
-    if(currentTab==='unread') return false;
-    return true;
-  }).filter(c=> !locked.includes(c.number) && !archived.includes(c.number));
+  let filtered = contacts.filter(c=>{ if(currentTab==='groups') return c.isGroup; if(currentTab==='fav') return favs.includes(c.number); if(currentTab==='unread') return false; return true; }).filter(c=> !locked.includes(c.number) && !archived.includes(c.number));
   document.getElementById('emptyMsg').style.display = filtered.length? 'none':'block';
   filtered.forEach(c=>{
     let d=document.createElement('div'); d.className='contact';
@@ -374,70 +322,24 @@ function renderContacts(){
   });
 }
 function searchUser(){
-  let q=document.getElementById('searchNum').value.trim(); let box=document.getElementById('searchResult'); box.innerHTML='';
-  if(q.length<3) return;
+  let q=document.getElementById('searchNum').value.trim(); let box=document.getElementById('searchResult'); box.innerHTML=''; if(q.length<3) return;
   let local = contacts.filter(c=> c.name.toLowerCase().includes(q.toLowerCase()) || c.number.includes(q));
   if(local.length){ box.innerHTML = local.map(c=>'<div class="contact" onclick="openChat(\''+c.number+'\',\''+c.name+'\',\'\',false)"><div class="ava">'+c.name[0]+'</div><b>'+c.name+'</b></div>').join(''); return; }
   db.ref('users/'+q).once('value').then(s=>{ let u=s.val(); if(u && u.number!==myNumber){ let d=document.createElement('div'); d.className='contact'; d.innerHTML=(u.pic?'<img class="ava" src="'+u.pic+'">':'<div class="ava">'+u.name[0].toUpperCase()+'</div>')+'<div><b>'+u.name+'</b><br><span class="small">'+u.number+' • '+(u.online?'🟢 Online':'⚫ Offline')+'</span></div>'; d.onclick=()=>{ if(!contacts.find(c=>c.number===u.number)) contacts.push({number:u.number,name:u.name,pic:u.pic||''}); saveContacts(); renderContacts(); openChat(u.number,u.name,u.pic||'',false); }; box.appendChild(d); } });
 }
-function addContact(){
-  let num=document.getElementById('newNum').value.trim().replace(/\s/g,''); let name=document.getElementById('newName').value.trim()||num;
-  if(!num) return alert("Enter number");
-  if(!contacts.find(c=>c.number===num)) contacts.push({number:num,name:name,pic:''});
-  saveContacts(); renderContacts(); openChat(num,name,'',false);
-}
-function createGroup(){
-  let name=document.getElementById('groupName').value.trim()||"My Group";
-  let nums=document.getElementById('groupNums').value.split(',').map(s=>s.trim()).filter(Boolean);
-  if(nums.length===0) return alert("Enter members numbers");
-  let gid='GRP_'+Date.now(); let members=[myNumber,...nums];
-  db.ref('groups/'+gid).set({name:name, members:members, createdBy:myNumber});
-  if(!contacts.find(c=>c.number===gid)) contacts.push({number:gid, name:'👥 '+name, pic:'', isGroup:true, members:members});
-  saveContacts(); renderContacts(); openGroup(gid,name,members);
-}
+function addContact(){ let num=document.getElementById('newNum').value.trim().replace(/\s/g,''); let name=document.getElementById('newName').value.trim()||num; if(!num) return alert("Enter number"); if(!contacts.find(c=>c.number===num)) contacts.push({number:num,name:name,pic:''}); saveContacts(); renderContacts(); openChat(num,name,'',false); }
+function createGroup(){ let name=document.getElementById('groupName').value.trim()||"My Group"; let nums=document.getElementById('groupNums').value.split(',').map(s=>s.trim()).filter(Boolean); if(nums.length===0) return alert("Enter members numbers"); let gid='GRP_'+Date.now(); let members=[myNumber,...nums]; db.ref('groups/'+gid).set({name:name, members:members, createdBy:myNumber}); if(!contacts.find(c=>c.number===gid)) contacts.push({number:gid, name:'👥 '+name, pic:'', isGroup:true, members:members}); saveContacts(); renderContacts(); openGroup(gid,name,members); }
 function getChatId(a,b){ return [a,b].sort().join('_'); }
-function openChat(num, name, pic, isGroup){
-  currentChatNum=num; currentIsGroup=false; currentChatId=getChatId(myNumber,num);
-  document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden');
-  document.getElementById('chatScreen').classList.remove('hidden');
-  document.getElementById('chatName').innerText=name; document.getElementById('chatNum').innerText=num;
-  if(pic) document.getElementById('chatAva').src=pic; else document.getElementById('chatAva').innerText=name[0].toUpperCase();
-  listenMessages(currentChatId);
-  db.ref('typing/'+currentChatId).on('value', s=>{ let v=s.val(); if(v && v.from!==myNumber) document.getElementById('typing').innerText=v.name+' is typing...'; else document.getElementById('typing').innerText=''; });
-}
-function openGroup(gid, name, members){
-  currentChatId=gid; currentChatNum=gid; currentIsGroup=true;
-  document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden');
-  document.getElementById('chatScreen').classList.remove('hidden');
-  document.getElementById('chatName').innerText='👥 '+name; document.getElementById('chatNum').innerText=(members||[]).join(', ');
-  listenMessages(gid);
-}
-function listenMessages(chatId){
-  document.getElementById('chatBox').innerHTML='';
-  db.ref('chats/'+chatId+'/messages').off();
-  db.ref('chats/'+chatId+'/messages').on('child_added', s=>{ let m=s.val(); showMsg(m.name, m.text||"", m.from===myNumber, m.photo||null, m.voice||null, m.time); let c=contacts.find(x=> x.number===currentChatNum || getChatId(myNumber,currentChatNum)===chatId || x.number===chatId); if(c){ c.lastMsg=m.text||'📷 Photo'; c.lastTime=new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); saveContacts(); } });
-}
-function listenMyChats(){
-  db.ref('chats').on('child_added', s=>{ let id=s.key; if(id.includes(myNumber) && !id.startsWith('GRP_')){ let other=id.split('_').find(n=>n!==myNumber); if(other && !contacts.find(c=>c.number===other)){ db.ref('users/'+other).once('value').then(u=>{ let name=u.val()?u.val().name:other; let pic=u.val()?u.val().pic:''; contacts.push({number:other,name:name,pic:pic||''}); saveContacts(); renderContacts(); }); } } if(id.startsWith('GRP_')){ db.ref('groups/'+id).once('value').then(g=>{ let gv=g.val(); if(gv && gv.members.includes(myNumber) && !contacts.find(c=>c.number===id)){ contacts.push({number:id,name:'👥 '+gv.name,pic:'',isGroup:true,members:gv.members}); saveContacts(); renderContacts(); } }); } });
-}
-function showMsg(name, text, isMe, imgUrl, audioUrl, time){
-  let box=document.getElementById('chatBox'); let d=document.createElement('div'); d.className='msg '+(isMe?'me':'them');
-  let t=time?new Date(time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
-  let html='<small>'+name+' • '+t+'</small>'; if(text) html+=text; if(imgUrl) html+='<img src="'+imgUrl+'">'; if(audioUrl) html+='<audio controls src="'+audioUrl+'" style="width:200px"></audio>';
-  d.innerHTML=html; box.appendChild(d); box.scrollTop=box.scrollHeight;
-}
+function openChat(num, name, pic, isGroup){ currentChatNum=num; currentIsGroup=false; currentChatId=getChatId(myNumber,num); document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); document.getElementById('chatScreen').classList.remove('hidden'); document.getElementById('chatName').innerText=name; document.getElementById('chatNum').innerText=num; if(pic) document.getElementById('chatAva').src=pic; else document.getElementById('chatAva').innerText=name[0].toUpperCase(); listenMessages(currentChatId); db.ref('typing/'+currentChatId).on('value', s=>{ let v=s.val(); if(v && v.from!==myNumber) document.getElementById('typing').innerText=v.name+' is typing...'; else document.getElementById('typing').innerText=''; }); }
+function openGroup(gid, name, members){ currentChatId=gid; currentChatNum=gid; currentIsGroup=true; document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); document.getElementById('chatScreen').classList.remove('hidden'); document.getElementById('chatName').innerText='👥 '+name; document.getElementById('chatNum').innerText=(members||[]).join(', '); listenMessages(gid); }
+function listenMessages(chatId){ document.getElementById('chatBox').innerHTML=''; db.ref('chats/'+chatId+'/messages').off(); db.ref('chats/'+chatId+'/messages').on('child_added', s=>{ let m=s.val(); showMsg(m.name, m.text||"", m.from===myNumber, m.photo||null, m.voice||null, m.time); let c=contacts.find(x=> x.number===currentChatNum || getChatId(myNumber,currentChatNum)===chatId || x.number===chatId); if(c){ c.lastMsg=m.text||'📷 Photo'; c.lastTime=new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); saveContacts(); } }); }
+function listenMyChats(){ db.ref('chats').on('child_added', s=>{ let id=s.key; if(id.includes(myNumber) && !id.startsWith('GRP_')){ let other=id.split('_').find(n=>n!==myNumber); if(other && !contacts.find(c=>c.number===other)){ db.ref('users/'+other).once('value').then(u=>{ let name=u.val()?u.val().name:other; let pic=u.val()?u.val().pic:''; contacts.push({number:other,name:name,pic:pic||''}); saveContacts(); renderContacts(); }); } } if(id.startsWith('GRP_')){ db.ref('groups/'+id).once('value').then(g=>{ let gv=g.val(); if(gv && gv.members.includes(myNumber) && !contacts.find(c=>c.number===id)){ contacts.push({number:id,name:'👥 '+gv.name,pic:'',isGroup:true,members:gv.members}); saveContacts(); renderContacts(); } }); } }); }
+function showMsg(name, text, isMe, imgUrl, audioUrl, time){ let box=document.getElementById('chatBox'); let d=document.createElement('div'); d.className='msg '+(isMe?'me':'them'); let t=time?new Date(time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''; let html='<small>'+name+' • '+t+'</small>'; if(text) html+=text; if(imgUrl) html+='<img src="'+imgUrl+'">'; if(audioUrl) html+='<audio controls src="'+audioUrl+'" style="width:200px"></audio>'; d.innerHTML=html; box.appendChild(d); box.scrollTop=box.scrollHeight; }
 function sendMsg(){ let inp=document.getElementById('msgInput'); let t=inp.value.trim(); if(!t||!currentChatId) return; db.ref('chats/'+currentChatId+'/messages').push({from:myNumber, name:myName, text:t, time:Date.now()}); db.ref('typing/'+currentChatId).set({from:myNumber, name:myName, typing:false}); inp.value=''; }
 function sendTyping(){ if(currentChatId) db.ref('typing/'+currentChatId).set({from:myNumber, name:myName, typing:true}); }
 function sendPhoto(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ db.ref('chats/'+currentChatId+'/messages').push({from:myNumber, name:myName, photo:r.result, time:Date.now()}); }; r.readAsDataURL(f); }
-async function toggleVoice(){
-  if(!isRecording){ let stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=()=>{ let blob=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=()=>{ db.ref('chats/'+currentChatId+'/messages').push({from:myNumber, name:myName, voice:r.result, time:Date.now()}); }; r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); }; mediaRecorder.start(); isRecording=true; document.getElementById('recText').style.display='block'; } else { mediaRecorder.stop(); isRecording=false; document.getElementById('recText').style.display='none'; }
-}
-async function startCall(isVideo){
-  if(currentIsGroup) return alert("Group call coming soon - use 1-to-1 chat for call");
-  document.getElementById('callBox').style.display='flex'; document.getElementById('callTitle').innerText=(isVideo?'📹 Video Calling ':'📞 Voice Calling ')+currentChatNum;
-  localStream=await navigator.mediaDevices.getUserMedia({video:isVideo, audio:true}); document.getElementById('localVideo').srcObject=localStream;
-  currentCall=peer.call('BS'+currentChatNum, localStream); currentCall.on('stream', s=>{ document.getElementById('remoteVideo').srcObject=s; });
-}
+async function toggleVoice(){ if(!isRecording){ let stream=await navigator.mediaDevices.getUserMedia({audio:true}); mediaRecorder=new MediaRecorder(stream); audioChunks=[]; mediaRecorder.ondataavailable=e=>audioChunks.push(e.data); mediaRecorder.onstop=()=>{ let blob=new Blob(audioChunks,{type:'audio/webm'}); let r=new FileReader(); r.onload=()=>{ db.ref('chats/'+currentChatId+'/messages').push({from:myNumber, name:myName, voice:r.result, time:Date.now()}); }; r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); }; mediaRecorder.start(); isRecording=true; document.getElementById('recText').style.display='block'; } else { mediaRecorder.stop(); isRecording=false; document.getElementById('recText').style.display='none'; } }
+async function startCall(isVideo){ if(currentIsGroup) return alert("Group call coming soon - use 1-to-1 chat for call"); document.getElementById('callBox').style.display='flex'; document.getElementById('callTitle').innerText=(isVideo?'📹 Video Calling ':'📞 Voice Calling ')+currentChatNum; localStream=await navigator.mediaDevices.getUserMedia({video:isVideo, audio:true}); document.getElementById('localVideo').srcObject=localStream; currentCall=peer.call('BS'+currentChatNum, localStream); currentCall.on('stream', s=>{ document.getElementById('remoteVideo').srcObject=s; }); }
 async function answerCall(){ localStream=await navigator.mediaDevices.getUserMedia({video:true, audio:true}); document.getElementById('localVideo').srcObject=localStream; currentCall.answer(localStream); currentCall.on('stream', s=>{ document.getElementById('remoteVideo').srcObject=s; }); document.getElementById('callTitle').innerText='In Call...'; }
 function endCall(){ if(currentCall) currentCall.close(); if(localStream) localStream.getTracks().forEach(t=>t.stop()); document.getElementById('callBox').style.display='none'; }
 function backHome(){ document.getElementById('chatScreen').classList.add('hidden'); document.getElementById('homeScreen').classList.remove('hidden'); document.getElementById('bottomNav').classList.remove('hidden'); renderContacts(); }
