@@ -55,6 +55,8 @@ textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;bac
 .verifiedBadge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#53BDEB;color:#000;border-radius:50%;font-size:11px;font-weight:900;vertical-align:middle;margin-left:4px}
 #aiChatScreen{position:fixed;inset:0;z-index:100;background:#0B141A;display:flex;flex-direction:column;margin:0;border-radius:0}
 #aiChatScreen.hidden{display:none !important}
+#statusViewer{position:fixed;inset:0;z-index:200;background:#000;display:none;flex-direction:column}
+#statusViewer.show{display:flex !important}
 </style>
 </head>
 <body>
@@ -130,8 +132,8 @@ textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;bac
 <h2 style="font-size:28px;margin:4px 0 18px">Updates</h2>
 <h3 style="margin:0 0 12px">Status</h3>
 <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:10px" id="statusCircles">
-  <div style="text-align:center;min-width:78px" onclick="postStatusPrompt()">
-    <div style="width:78px;height:78px;border-radius:50%;border:2px dashed #8696A0;padding:3px;position:relative">
+  <div style="text-align:center;min-width:78px" onclick="viewMyStatus()">
+    <div style="width:78px;height:78px;border-radius:50%;border:2px dashed #8696A0;padding:3px;position:relative" id="myStatusRing">
       <div style="width:100%;height:100%;border-radius:50%;background:#00A884;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;text-align:center;padding:6px" id="myStatusCircle">+</div>
       <span style="position:absolute;bottom:2px;right:2px;background:#00A884;color:#000;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;border:2px solid #0B141A">+</span>
     </div>
@@ -159,6 +161,23 @@ textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;bac
 <div class="fabStack">
 <button class="metaBtn" onclick="openMetaAI()">✨</button>
 <button class="fabGreen" onclick="document.getElementById('addBox').classList.toggle('hidden')">+</button>
+</div>
+</div>
+
+<!-- STATUS VIEWER - FULL SCREEN LIKE WHATSAPP -->
+<div id="statusViewer">
+<div style="display:flex;gap:10px;align-items:center;padding:14px;background:rgba(0,0,0,.6)">
+<button style="background:none;color:#fff;border:none;font-size:26px" onclick="closeStatusViewer()">←</button>
+<div id="svAva" style="width:42px;height:42px;border-radius:50%;background:#00A884;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0"></div>
+<div style="flex:1"><b id="svName"></b><br><span id="svTime" style="font-size:12px;opacity:.7"></span></div>
+<button style="background:none;color:#fff;border:none;font-size:22px" onclick="closeStatusViewer()">✕</button>
+</div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0B141A,#1A2A33)">
+<div id="svText" style="font-size:26px;line-height:1.4;text-align:center;white-space:pre-wrap;word-break:break-word;max-width:100%"></div>
+</div>
+<div style="padding:14px;display:flex;gap:10px">
+<button class="btn dark" style="margin:0" onclick="closeStatusViewer()">Close</button>
+<button class="btn green" style="margin:0" id="svNewBtn" onclick="closeStatusViewer();postStatusPrompt()">+ New Status</button>
 </div>
 </div>
 
@@ -225,6 +244,7 @@ let currentChatId=null, currentChatNum="", currentIsGroup=false, currentCall=nul
 let currentTab='all', favs=JSON.parse(localStorage.getItem('bs_favs')||'[]'), locked=JSON.parse(localStorage.getItem('bs_locked')||'[]'), archived=JSON.parse(localStorage.getItem('bs_arch')||'[]');
 let aiHistory = JSON.parse(localStorage.getItem('bs_ai_history')||'[]');
 let isLockedOpen=false;
+let myStatusText="", myStatusPic="", myStatusTime=0;
 function saveContacts(){ localStorage.setItem('bs_contacts', JSON.stringify(contacts)); }
 function previewPic(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ myPic=r.result; let i=document.getElementById('picPreview'); i.src=myPic; i.style.display='block'; }; r.readAsDataURL(f); }
 function login(){
@@ -303,6 +323,27 @@ function postStatus(){
   alert('Status posted!');
   loadStatuses();
 }
+function openStatusViewer(name, text, pic, time, isMine){
+  document.getElementById('svName').innerText = isMine ? "My status" : name;
+  document.getElementById('svTime').innerText = time ? new Date(time).toLocaleString() : "Just now";
+  document.getElementById('svText').innerText = text || "";
+  document.getElementById('svAva').innerHTML = pic ? '<img src="'+pic+'" style="width:100%;height:100%;object-fit:cover">' : (name ? name[0].toUpperCase() : "•");
+  document.getElementById('svNewBtn').style.display = isMine ? 'block' : 'none';
+  document.getElementById('statusViewer').classList.add('show');
+}
+function closeStatusViewer(){ document.getElementById('statusViewer').classList.remove('show'); }
+function viewMyStatus(){
+  if(!myStatusText){
+    // No status yet - fetch fresh once, if still none, ask to post
+    db.ref('status/'+myNumber).once('value').then(s=>{
+      let u=s.val();
+      if(u && u.text){ myStatusText=u.text; myStatusPic=u.pic||""; myStatusTime=u.time||0; openStatusViewer(myName, myStatusText, myStatusPic, myStatusTime, true); }
+      else postStatusPrompt();
+    });
+    return;
+  }
+  openStatusViewer(myName, myStatusText, myStatusPic, myStatusTime, true);
+}
 function loadStatuses(){
   db.ref('status').once('value').then(snap=>{
     let box=document.getElementById('statusList');
@@ -312,14 +353,17 @@ function loadStatuses(){
       let u=child.val();
       if(!u || !u.text) return;
       if(u.name===myName){
+        myStatusText=u.text; myStatusPic=u.pic||""; myStatusTime=u.time||0;
         let mine=document.getElementById('myStatusCircle');
         if(mine) mine.innerHTML = u.pic?'<img src="'+u.pic+'" style="width:100%;height:100%;object-fit:cover">':u.text.slice(0,15);
+        let ring=document.getElementById('myStatusRing');
+        if(ring) ring.style.border="3px solid #00A884";
         return;
       }
       let d=document.createElement('div');
       d.style.cssText='text-align:center;min-width:78px;cursor:pointer';
       d.innerHTML='<div style="width:78px;height:78px;border-radius:50%;border:3px solid #00A884;padding:3px"><div style="width:100%;height:100%;border-radius:50%;background:#202C33;display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;text-align:center;padding:6px">'+(u.pic?'<img src="'+u.pic+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':u.text.slice(0,20))+'</div></div><div style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78px">'+u.name+'</div>';
-      d.onclick=()=>{ alert(u.name+" Status:\n\n"+u.text); };
+      d.onclick=()=>{ openStatusViewer(u.name, u.text, u.pic||"", u.time||0, false); };
       box.appendChild(d);
     });
   });
