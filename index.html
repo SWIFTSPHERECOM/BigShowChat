@@ -125,13 +125,28 @@ textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374045;bac
 <button class="btn green" onclick="createGroup()">👥 Create Group</button>
 </div>
 
-<div id="updatesSection" class="card hidden">
-<h3>⭕ Updates / Status</h3>
+<!-- UPDATES / STATUS - WHATSAPP STYLE CIRCLES -->
+<div id="updatesSection" class="hidden" style="padding:14px">
+<h2 style="font-size:28px;margin:4px 0 18px">Updates</h2>
+<h3 style="margin:0 0 12px">Status</h3>
+<div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:10px" id="statusCircles">
+  <div style="text-align:center;min-width:78px" onclick="postStatusPrompt()">
+    <div style="width:78px;height:78px;border-radius:50%;border:2px dashed #8696A0;padding:3px;position:relative">
+      <div style="width:100%;height:100%;border-radius:50%;background:#00A884;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;text-align:center;padding:6px" id="myStatusCircle">+</div>
+      <span style="position:absolute;bottom:2px;right:2px;background:#00A884;color:#000;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;border:2px solid #0B141A">+</span>
+    </div>
+    <div style="font-size:12px;margin-top:6px">My status</div>
+  </div>
+  <div id="statusList" style="display:flex;gap:14px"></div>
+</div>
 <input id="statusText" placeholder="Write your status...">
 <button class="btn green" onclick="postStatus()">Post Status</button>
-<div id="statusList"></div>
 <button class="btn dark" onclick="showHomeTab()">← Back to Chats</button>
+<h3 style="margin-top:22px">Channels</h3>
+<p style="opacity:.7;font-size:13px">Follow Channels for BigShow news, gist and updates.</p>
+<div class="card" style="margin:0">📢 <b>BigShow Official</b><br><span class="small">BigShow Chat news & updates</span><br><button class="btn green" style="margin-top:8px" onclick="alert('You don follow BigShow Official!')">+ Follow</button></div>
 </div>
+
 <div id="commSection" class="card hidden">
 <h3>👥 Communities</h3><div id="commList"></div>
 <button class="btn dark" onclick="showHomeTab()">← Back</button>
@@ -223,7 +238,7 @@ function login(){
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('homeScreen').classList.remove('hidden');
   document.getElementById('bottomNav').classList.remove('hidden');
-  renderContacts(); listenMyChats(); renderAIHistory();
+  renderContacts(); listenMyChats(); renderAIHistory(); loadStatuses();
 }
 function logout(){ localStorage.removeItem('bs_login'); location.reload(); }
 function setTab(t,el){ currentTab=t; document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); el.classList.add('active'); renderContacts(); }
@@ -276,10 +291,39 @@ function renderLockedArchived(){
   }
 }
 function showHomeTab(el){ if(el){document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active');} document.getElementById('mainList').classList.remove('hidden'); ['updatesSection','commSection','callsSection','lockedSection','archivedSection'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('homeScreen').classList.remove('hidden'); document.getElementById('chatScreen').classList.add('hidden'); document.getElementById('aiChatScreen').classList.add('hidden'); renderContacts(); }
-function showUpdates(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('updatesSection').classList.remove('hidden'); document.getElementById('commSection').classList.add('hidden'); document.getElementById('callsSection').classList.add('hidden'); }
+function showUpdates(el){ if(el){document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active');} document.getElementById('mainList').classList.add('hidden'); document.getElementById('updatesSection').classList.remove('hidden'); document.getElementById('commSection').classList.add('hidden'); document.getElementById('callsSection').classList.add('hidden'); loadStatuses(); }
 function showComm(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('commSection').classList.remove('hidden'); document.getElementById('updatesSection').classList.add('hidden'); document.getElementById('callsSection').classList.add('hidden'); document.getElementById('commList').innerHTML = contacts.filter(c=>c.isGroup).map(c=>'<div class="contact" onclick="openGroup(\''+c.number+'\',\''+c.name+'\')">'+c.name+'</div>').join('') || 'No communities yet - create a group'; }
 function showCalls(el){ document.querySelectorAll('.bItem').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('mainList').classList.add('hidden'); document.getElementById('callsSection').classList.remove('hidden'); document.getElementById('updatesSection').classList.add('hidden'); document.getElementById('commSection').classList.add('hidden'); document.getElementById('callsList').innerHTML='No calls yet. Call from inside a chat.'; }
-function postStatus(){ let t=document.getElementById('statusText').value.trim(); if(!t) return; db.ref('status/'+myNumber).set({name:myName, text:t, time:Date.now()}); document.getElementById('statusText').value=''; alert('Status posted!'); }
+function postStatusPrompt(){ let t=prompt("Write your status..."); if(t){ document.getElementById('statusText').value=t; postStatus(); } }
+function postStatus(){
+  let t=document.getElementById('statusText').value.trim();
+  if(!t) return alert("Write status first");
+  db.ref('status/'+myNumber).set({name:myName, text:t, pic:myPic||"", time:Date.now()});
+  document.getElementById('statusText').value='';
+  alert('Status posted!');
+  loadStatuses();
+}
+function loadStatuses(){
+  db.ref('status').once('value').then(snap=>{
+    let box=document.getElementById('statusList');
+    if(!box) return;
+    box.innerHTML='';
+    snap.forEach(child=>{
+      let u=child.val();
+      if(!u || !u.text) return;
+      if(u.name===myName){
+        let mine=document.getElementById('myStatusCircle');
+        if(mine) mine.innerHTML = u.pic?'<img src="'+u.pic+'" style="width:100%;height:100%;object-fit:cover">':u.text.slice(0,15);
+        return;
+      }
+      let d=document.createElement('div');
+      d.style.cssText='text-align:center;min-width:78px;cursor:pointer';
+      d.innerHTML='<div style="width:78px;height:78px;border-radius:50%;border:3px solid #00A884;padding:3px"><div style="width:100%;height:100%;border-radius:50%;background:#202C33;display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;text-align:center;padding:6px">'+(u.pic?'<img src="'+u.pic+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':u.text.slice(0,20))+'</div></div><div style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78px">'+u.name+'</div>';
+      d.onclick=()=>{ alert(u.name+" Status:\n\n"+u.text); };
+      box.appendChild(d);
+    });
+  });
+}
 function openMetaAI(){ document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); document.getElementById('aiChatScreen').classList.remove('hidden'); renderAIHistory(); }
 function closeAI(){ document.getElementById('aiChatScreen').classList.add('hidden'); document.getElementById('homeScreen').classList.remove('hidden'); document.getElementById('bottomNav').classList.remove('hidden'); }
 function renderAIHistory(){
